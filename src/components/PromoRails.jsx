@@ -3,7 +3,7 @@ import { usePromoVideos } from '../services/promoVideoService.js';
 import { useFeaturedPlates } from '../services/plates.js';
 import { splitPlateNumber, formatPrice } from '../lib/plateFormat.js';
 import PlateVisual from './PlateVisual.jsx';
-import TikTokEmbed from './TikTokEmbed.jsx';
+import VisibleTikTok from './VisibleTikTok.jsx';
 
 function useIsWide() {
   // Rail chỉ hiện ở màn ≥1600px (CSS) — chặn fetch/render (kể cả TikTok oEmbed bên trong)
@@ -66,7 +66,7 @@ function TikTokRail() {
     return (
       <div key={v.id} className={`promo-rail__item${v.platform === 'tiktok' ? ' promo-rail__item--tiktok' : ''}`}>
         {v.platform === 'tiktok' ? (
-          <TikTokEmbed videoUrl={v.videoUrl} title={v.title} thumbnailUrl={thumbSrc} compact={true} />
+          <VisibleTikTok videoUrl={v.videoUrl} title={v.title} thumbnailUrl={thumbSrc} compact={true} />
         ) : thumbSrc ? (
           <a href={v.videoUrl} target="_blank" rel="noopener noreferrer" style={{ position: 'relative', display: 'block', width: '100%', height: '100%', overflow: 'hidden' }}>
             <img src={thumbSrc} alt={v.title || 'Video quảng cáo'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />

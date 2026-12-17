@@ -18,7 +18,7 @@ import { useFeaturedPlates, usePlates } from '../services/plates.js';
 import { useCompareIds } from '../services/compareService.js';
 import { useFeaturedPromoVideos } from '../services/promoVideoService.js';
 import { useBlogPosts } from '../services/blog.js';
-import TikTokEmbed from '../components/TikTokEmbed.jsx';
+import VisibleTikTok from '../components/VisibleTikTok.jsx';
 import EmailCapture from '../components/EmailCapture.jsx';
 import { trackViewItemList, trackSelectItem } from '../services/tracking/events.js';
 import { routeFor } from '../config/routes.js';
@@ -298,7 +298,7 @@ export default function Home({ settings, go, notify, _heroAnim, openPlate, openB
                   style={{ background: 'var(--surface-sunken)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}
                 >
                   {v.platform === 'tiktok' ? (
-                    <TikTokEmbed videoUrl={v.videoUrl} title={v.title} thumbnailUrl={thumbSrc} />
+                    <VisibleTikTok videoUrl={v.videoUrl} title={v.title} thumbnailUrl={thumbSrc} />
                   ) : (
                     <a
                       href={v.videoUrl}
