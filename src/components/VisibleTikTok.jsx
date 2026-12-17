@@ -22,13 +22,15 @@ function VisiblePlayer({ id, videoUrl, title, thumbnailUrl, compact }) {
     }
 
     function receiveMessage(event) {
-      if (event.origin !== playerOrigin || event.source !== frame.current?.contentWindow ||
-          event.data?.['x-tiktok-player'] !== true) return;
+      if (event.origin !== playerOrigin || event.source !== frame.current?.contentWindow) return;
 
-      if (event.data.type === 'onPlayerReady') {
+      if (event.data?.type === 'onPlayerReady') {
         ready = true;
         syncPlayback();
-      } else if (event.data.type === 'onPlayerError') {
+      } else if (event.data?.type === 'onStateChange' && event.data.value === 1 && (!inView || document.hidden)) {
+        ready = true;
+        syncPlayback();
+      } else if (event.data?.type === 'onPlayerError') {
         setFailed(true);
       }
     }
@@ -71,7 +73,7 @@ function VisiblePlayer({ id, videoUrl, title, thumbnailUrl, compact }) {
       {started && !failed && (
         <iframe
           ref={frame}
-          src={playerOrigin + '/player/v1/' + id + '?loop=1&force_muted=1&rel=0&music_info=0&description=0' + (compact ? '&controls=0' : '')}
+          src={playerOrigin + '/player/v1/' + id + '?autoplay=1&loop=1&force_muted=1&rel=0&music_info=0&description=0' + (compact ? '&controls=0' : '')}
           title={title || 'Video TikTok'}
           sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
           allow="autoplay; fullscreen"
