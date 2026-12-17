@@ -17,7 +17,6 @@ import VpaStatsCharts from './VpaStatsCharts.jsx';
 import VpaBulkSeedModal, { getVpaPlateIssues } from './VpaBulkSeedModal.jsx';
 import PlateCountSummary from '../PlateCountSummary.jsx';
 import { useAdminCategories } from '../../../services/categories.js';
-import { useVpaCounts } from '../../../services/vpa.js';
 import {
   useVpaAdminPlates, useVpaAdminFacets, useSetVpaPrice, useApproveVpaSuggested, useStartApproveAllVpaSuggested, useStartApproveRecomputedVpa, useStartApproveMatchedSamplesVpa, useStartRecomputeVpaSuggestions, useVpaApproveRun,
   useRejectVpaPrice, useApproveVpaGroup, useHideVpaPlate, usePinVpaPlate,
@@ -39,12 +38,12 @@ const money = (v) => (v == null ? '—' : `${new Intl.NumberFormat('vi-VN').form
 const PER_PAGE = [{ value: 20, label: '20/trang' }, { value: 50, label: '50/trang' }, { value: 100, label: '100/trang' }];
 const ALL = { value: '', label: 'Tất cả' };
 const VPA_FILTER_TABS = [
-  { value: '', label: 'Tất cả biển VPA', note: 'Toàn bộ danh sách', countKey: 'all' },
-  { value: 'available', label: 'Biển có sẵn', note: 'Đã duyệt giá sẵn sàng bán', countKey: 'available' },
-  { value: '2', label: 'Biển số tuần', note: 'Biển chính thức', countKey: 'weekly' },
-  { value: '1', label: 'Biển số tháng', note: 'Biển công bố', countKey: 'monthly' },
-  { value: '3', label: 'Biển hết hạn', note: 'Biển hết hạn', countKey: 'expired' },
-  { value: '4', label: 'Hết hạn nội bộ', note: 'Rút khỏi công bố', countKey: null },
+  { value: '', label: 'Tất cả biển VPA', note: 'Toàn bộ kho VPA', info: 'Tổng bốn trạng thái Tuần, Tháng, Hết hạn và Hết hạn nội bộ, gồm cả biển ẩn.' },
+  { value: 'available', label: 'Biển VPA đã duyệt giá', note: 'Đã duyệt giá, chưa ẩn', info: 'Đếm biển VPA có giá đã duyệt và chưa bị ẩn. Một biển có thể đồng thời nằm trong một ô trạng thái đấu giá.' },
+  { value: '2', label: 'Biển số tuần', note: 'Danh sách chính thức', info: 'Biển được xếp vào danh sách Chính thức của VPA. Số Admin gồm cả biển ẩn.' },
+  { value: '1', label: 'Biển số tháng', note: 'Danh sách công bố', info: 'Biển đang được xếp vào danh sách Công bố của VPA. Số Admin gồm cả biển ẩn.' },
+  { value: '3', label: 'Biển hết hạn', note: 'Phiên đã kết thúc', info: 'Biển được xếp vào trạng thái Hết hạn sau phiên đấu giá. Hết hạn nội bộ có ô riêng.' },
+  { value: '4', label: 'Hết hạn nội bộ', note: 'Rút khỏi công bố', info: 'Biển đã rút khỏi danh sách Công bố và chỉ hiển thị trong Admin.' },
 ];
 const TAB_FULL_LABELS = {
   1: 'Biển tháng (công bố)',
@@ -492,7 +491,20 @@ export default function VpaAdminList({ queue = false, notify, onOpenGuide, openI
   const { data: vpaExportCountsAll } = useVpaExportCounts({});
   const { data: vpaExportCountsCar } = useVpaExportCounts({ vehicle: 'Car' });
   const { data: vpaExportCountsMoto } = useVpaExportCounts({ vehicle: 'MotorBike' });
-  const { data: vpaCounts } = useVpaCounts(f.vehicle);
+  const { data: internalAll } = useVpaAdminPlates({ tab: 4, limit: 1 });
+  const { data: internalCar } = useVpaAdminPlates({ tab: 4, vehicle: 'Car', limit: 1 });
+  const { data: internalMoto } = useVpaAdminPlates({ tab: 4, vehicle: 'MotorBike', limit: 1 });
+  const { data: approvedVisible } = useVpaAdminPlates({ priceState: 2, hidden: false, limit: 1 });
+  const tabTotals = (counts, internal) => ({
+    '': counts?.vpa,
+    '1': counts?.month,
+    '2': counts?.week,
+    '3': counts?.expired != null && internal?.total != null ? counts.expired - internal.total : undefined,
+    '4': internal?.total,
+  });
+  const totals = { ...tabTotals(vpaExportCountsAll, internalAll), available: approvedVisible?.total };
+  const carTotals = tabTotals(vpaExportCountsCar, internalCar);
+  const motoTotals = tabTotals(vpaExportCountsMoto, internalMoto);
   const setPrice = useSetVpaPrice();
   const approve = useApproveVpaSuggested();
   const startApproveAll = useStartApproveAllVpaSuggested();
@@ -913,88 +925,84 @@ export default function VpaAdminList({ queue = false, notify, onOpenGuide, openI
         >
           {VPA_FILTER_TABS.map((t) => {
             const active = f.tab === t.value;
-            let count = null;
-            let carCount = null;
-            let motoCount = null;
-            if (t.countKey === 'weekly') { count = vpaExportCountsAll?.week; carCount = vpaExportCountsCar?.week; motoCount = vpaExportCountsMoto?.week; }
-            else if (t.countKey === 'monthly') { count = vpaExportCountsAll?.month; carCount = vpaExportCountsCar?.month; motoCount = vpaExportCountsMoto?.month; }
-            else if (t.countKey === 'expired') { count = vpaExportCountsAll?.expired; carCount = vpaExportCountsCar?.expired; motoCount = vpaExportCountsMoto?.expired; }
-            else if (t.countKey === 'available') { count = vpaCounts?.available; carCount = null; motoCount = null; }
-            else if (t.countKey === 'all') {
-              count = vpaExportCountsAll?.vpa ?? null;
-              carCount = vpaExportCountsCar?.vpa ?? null;
-              motoCount = vpaExportCountsMoto?.vpa ?? null;
-            }
+            const count = totals[t.value];
+            const carCount = carTotals[t.value];
+            const motoCount = motoTotals[t.value];
 
             return (
-              <button
-                key={t.value}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilter('tab')(t.value)}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  justifyContent: 'center',
-                  gap: 4,
-                  padding: 'var(--space-3) var(--space-4)',
-                  border: active ? '1.5px solid var(--action-primary)' : '1px solid var(--grey-200, #e5e7eb)',
-                  borderRadius: 'var(--radius-card)',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  background: active ? 'var(--action-primary)' : 'var(--white)',
-                  color: active ? 'var(--action-primary-text)' : 'var(--text-strong)',
-                  boxShadow: active ? 'var(--shadow-2)' : 'var(--shadow-inset-hairline)',
-                  transition: 'background-color 160ms var(--ease-standard), border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard)',
-                  position: 'relative',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 8 }}>
-                  <span style={{ font: 'var(--type-label)', fontWeight: 'var(--fw-bold)', fontSize: '14px' }}>
-                    {t.label}
-                  </span>
-                  {count != null && (
-                    <span
-                      style={{
-                        font: 'var(--type-caption)',
-                        fontWeight: 'var(--fw-semibold)',
-                        padding: '2px 8px',
-                        borderRadius: 'var(--radius-pill)',
-                        background: active ? 'rgba(255,255,255,0.22)' : 'var(--surface-sunken)',
-                        color: active ? 'var(--action-primary-text)' : 'var(--text-muted)',
-                        fontSize: '11px',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {new Intl.NumberFormat('vi-VN').format(count)} biển
-                    </span>
-                  )}
-                </div>
-                <span
+              <div key={t.value} style={{ display: 'grid', gap: 4 }}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter('tab')(t.value)}
                   style={{
-                    font: 'var(--type-caption)',
-                    fontSize: '12px',
-                    color: active ? 'var(--action-primary-text)' : 'var(--action-primary, #C75B00)',
-                    opacity: active ? 0.9 : 1,
-                    fontWeight: active ? 'var(--fw-medium)' : 'var(--fw-semibold)',
+                    display: 'flex',
+                    width: '100%',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    justifyContent: 'center',
+                    gap: 4,
+                    padding: 'var(--space-3) var(--space-4)',
+                    border: active ? '1.5px solid var(--action-primary)' : '1px solid var(--grey-200, #e5e7eb)',
+                    borderRadius: 'var(--radius-card)',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    background: active ? 'var(--action-primary)' : 'var(--white)',
+                    color: active ? 'var(--action-primary-text)' : 'var(--text-strong)',
+                    boxShadow: active ? 'var(--shadow-2)' : 'var(--shadow-inset-hairline)',
+                    transition: 'background-color 160ms var(--ease-standard), border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard)',
+                    position: 'relative',
                   }}
                 >
-                  {t.note}
-                </span>
-                {(carCount != null || motoCount != null) && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 8 }}>
+                    <span style={{ font: 'var(--type-label)', fontWeight: 'var(--fw-bold)', fontSize: '14px' }}>
+                      {t.label}
+                    </span>
+                    {count != null && (
+                      <span
+                        style={{
+                          font: 'var(--type-caption)',
+                          fontWeight: 'var(--fw-semibold)',
+                          padding: '2px 8px',
+                          borderRadius: 'var(--radius-pill)',
+                          background: active ? 'rgba(255,255,255,0.22)' : 'var(--surface-sunken)',
+                          color: active ? 'var(--action-primary-text)' : 'var(--text-muted)',
+                          fontSize: '11px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {new Intl.NumberFormat('vi-VN').format(count)} biển
+                      </span>
+                    )}
+                  </div>
                   <span
                     style={{
                       font: 'var(--type-caption)',
-                      fontSize: '11px',
-                      color: active ? 'rgba(255,255,255,0.85)' : 'var(--text-muted)',
+                      fontSize: '12px',
+                      color: active ? 'var(--action-primary-text)' : 'var(--action-primary, #C75B00)',
+                      opacity: active ? 0.9 : 1,
+                      fontWeight: active ? 'var(--fw-medium)' : 'var(--fw-semibold)',
                     }}
                   >
-                    Ô tô {new Intl.NumberFormat('vi-VN').format(carCount || 0)} · Xe máy {new Intl.NumberFormat('vi-VN').format(motoCount || 0)}
+                    {t.note}
                   </span>
-                )}
-              </button>
+                  {carCount != null && motoCount != null && (
+                    <span
+                      style={{
+                        font: 'var(--type-caption)',
+                        fontSize: '11px',
+                        color: active ? 'rgba(255,255,255,0.85)' : 'var(--text-muted)',
+                      }}
+                    >
+                      Ô tô {new Intl.NumberFormat('vi-VN').format(carCount || 0)} · Xe máy {new Intl.NumberFormat('vi-VN').format(motoCount || 0)}
+                    </span>
+                  )}
+                </button>
+                <span style={{ paddingInline: 4 }}>
+                  <InfoTip size={13} text={t.info} />
+                </span>
+              </div>
             );
           })}
         </div>
@@ -1002,19 +1010,7 @@ export default function VpaAdminList({ queue = false, notify, onOpenGuide, openI
 
       <PlateCountSummary
         matched={data?.total}
-        all={
-          f.tab === '1'
-            ? vpaCounts?.monthly
-            : f.tab === '2'
-            ? vpaCounts?.weekly
-            : f.tab === '3'
-            ? vpaCounts?.expired
-            : f.tab === 'available'
-            ? vpaCounts?.available
-            : vpaCounts?.monthly != null
-            ? (vpaCounts.weekly + vpaCounts.monthly + vpaCounts.expired)
-            : data?.total
-        }
+        all={totals[f.tab]}
         filtered={filterCount > 0 || !!dq}
         scope={
           f.tab
