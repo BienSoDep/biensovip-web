@@ -25,8 +25,8 @@ export default function MobileDrawer({ open, onClose, s, go, user, onLogout, fav
   const { data: vpaCounts } = useVpaCounts('');
   const { data: stockData } = usePlates({ perPage: 1 });
   const stockTotal = stockData?.total && stockData.total >= 395 ? stockData.total : 395;
-  const tuanCount = vpaCounts?.weekly || 70000;
-  const thangCount = vpaCounts?.monthly || 829407;
+  const tuanCount = vpaCounts?.weekly ?? 0;
+  const thangCount = vpaCounts?.monthly ?? 0;
   const { history } = usePlateHistory(user);
   const historyCount = history?.length || 0;
 

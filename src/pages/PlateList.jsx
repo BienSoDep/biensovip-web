@@ -680,11 +680,11 @@ export default function PlateList({
       sum += hasActiveFilters ? (stockQuery.data?.total ?? stockTotal) : stockTotal;
     }
     if (isWeeklyActive) {
-      const base = vpaCounts?.weekly || 70000;
+      const base = vpaCounts?.weekly ?? 0;
       sum += hasActiveFilters ? (vpaWeeklyQuery.data?.total ?? base) : base;
     }
     if (isMonthlyActive) {
-      const base = vpaCounts?.monthly || 829407;
+      const base = vpaCounts?.monthly ?? 0;
       sum += hasActiveFilters ? (vpaMonthlyQuery.data?.total ?? base) : base;
     }
     return sum;
@@ -999,8 +999,8 @@ export default function PlateList({
               t.key === "available"
                 ? (stockTotal || 395)
                 : t.key === "weekly"
-                  ? (vpaCounts?.weekly || 70000)
-                  : (vpaCounts?.monthly || 829407);
+                  ? (vpaCounts?.weekly ?? 0)
+                  : (vpaCounts?.monthly ?? 0);
             const TabIcon = t.key === "available" ? Store : t.key === "weekly" ? Timer : Calendar;
             const subtitle = t.key === "available" ? "Kho Duy Đinh · Giao ngay" : t.key === "weekly" ? "Đang mở đấu giá tuần" : "Kho đấu giá tháng";
             return (

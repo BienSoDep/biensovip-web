@@ -18,8 +18,8 @@ export default function Header({ s, go, favCount, user, patch, notify, onMenu, o
   const { data: vpaCounts } = useVpaCounts('');
   const { data: stockData } = usePlates({ perPage: 1 });
   const stockTotal = stockData?.total && stockData.total >= 395 ? stockData.total : 395;
-  const tuanCount = vpaCounts?.weekly || 70000;
-  const thangCount = vpaCounts?.monthly || 829407;
+  const tuanCount = vpaCounts?.weekly ?? 0;
+  const thangCount = vpaCounts?.monthly ?? 0;
   const { history } = usePlateHistory(user);
   const historyCount = history?.length || 0;
   const nav = [['list', T('common.nav.plates')], ['lucky', T('common.nav.lucky')], ['compare', T('common.nav.compare'), GitCompareArrows], ['blog', T('common.nav.blog')], ['aiChat', T('common.nav.aiChat'), Sparkles], ['chat', T('common.nav.contact')], ['collab', 'Cộng tác']];
