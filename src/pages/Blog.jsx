@@ -36,6 +36,14 @@ const PILLAR_BLOG_LINKS = [
   { slug: 'bien-so-hop-menh-tho', label: 'Biển số hợp mệnh Thổ' },
   { slug: 'so-nut-bien-so-cach-tinh-y-nghia', label: 'Cách tính số nút biển số xe' },
   { slug: 'thu-tuc-sang-ten-bien-so-2026', label: 'Thủ tục sang tên biển số định danh 2026' },
+  { slug: 'huong-dan-dau-gia-bien-so-xe-vpa-chi-tiet', label: 'Hướng dẫn đấu giá biển số xe VPA 2026' },
+  { slug: 'dinh-gia-thu-mua-ky-gui-trao-doi-bien-so-dep', label: 'Định giá, thu mua & trao đổi biển số đẹp' },
+  { slug: 'phong-thuy-bien-so-xe-theo-kinh-dich-80-que-so', label: 'Phong thủy biển số Kinh Dịch 80 quẻ' },
+  { slug: 'kinh-nghiem-tranh-lua-dao-khi-mua-ban-bien-so-dep', label: 'Tránh lừa đảo & kiểm tra hồ sơ gốc' },
+  { slug: 'chon-bien-so-xe-hop-12-con-giap-va-nam-sinh', label: 'Chọn biển hợp 12 con giáp & năm sinh' },
+  { slug: 'giu-lai-bien-so-dinh-danh-khi-ban-xe-va-doi-bien-4-so-sang-5-so', label: 'Giữ biển định danh & đổi biển 4 số' },
+  { slug: 'bien-so-dep-cho-doanh-nhan-va-xe-cong-ty-theo-nganh-nghe', label: 'Biển số đẹp cho doanh nhân & xe công ty' },
+  { slug: 'so-sanh-mua-bien-dau-gia-vpa-va-bien-dinh-danh-chuyen-nhuong', label: 'So sánh biển đấu giá VPA & chuyển nhượng' },
 ];
 
 function formatDate(iso) {

@@ -150,7 +150,7 @@ export function PlateContactModal({
                 Chốt biển này
               </h2>
               <p id="modal-contact-desc" style={{ margin: 0, font: 'var(--type-body-sm)', color: 'var(--text-muted)' }}>
-                Shop gọi lại trong 15 phút, kể cả chủ nhật.
+                Shop gọi lại trong 15 phút, kể cả chủ nhật · Cam kết pháp lý Thông tư 24/2023/TT-BCA.
               </p>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>

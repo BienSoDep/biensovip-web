@@ -4,7 +4,7 @@
 --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; /* mã/slug/nội dung nguồn — không dùng cho văn bản đọc */
 /* --- Base neutrals: warm-cool grey ramp, near-black ink --- */
 --ink-900:#0E0F12;--ink-800:#16181D;--ink-700:#24272E;--ink-600:#3A3E47;
---grey-500:#6B7180;--grey-400:#9AA0AD;--grey-300:#C7CBD4;--grey-200:#E4E6EC;--grey-100:#F1F2F6;--grey-50:#F7F8FA;
+--grey-500:#545D6E;--grey-400:#9AA0AD;--grey-300:#C7CBD4;--grey-200:#E4E6EC;--grey-100:#F1F2F6;--grey-50:#F7F8FA;
 --white:#FFFFFF;
 
 /* --- Brand blue: the single saturated action colour --- */

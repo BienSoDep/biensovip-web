@@ -1,7 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { Play, ExternalLink, X, RotateCcw } from 'lucide-react';
 import TikTokIcon from './TikTokIcon.jsx';
 import { apiClient } from '../services/apiClient.js';
+
+// Chỉ cho phép duy nhất 1 video TikTok phát tại một thời điểm trên toàn trang để tránh chồng âm thanh
+const activePlayerListeners = new Set();
+function claimExclusivePlayback(playerId) {
+  for (const listener of activePlayerListeners) {
+    listener(playerId);
+  }
+}
 
 export function extractVideoId(videoUrl) {
   if (!videoUrl) return null;
@@ -95,7 +103,21 @@ export default function TikTokEmbed({
   style = {},
 }) {
   const id = extractVideoId(videoUrl);
+  const instanceId = useId();
   const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    const onClaim = (activeId) => {
+      if (activeId !== instanceId) setIsPlaying(false);
+    };
+    activePlayerListeners.add(onClaim);
+    return () => { activePlayerListeners.delete(onClaim); };
+  }, [instanceId]);
+
+  const startPlayback = () => {
+    claimExclusivePlayback(instanceId);
+    setIsPlaying(true);
+  };
   const [imgError, setImgError] = useState(false);
   const [retriedFresh, setRetriedFresh] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -579,7 +601,7 @@ export default function TikTokEmbed({
       >
         <button
           type="button"
-          onClick={() => setIsPlaying(true)}
+          onClick={startPlayback}
           aria-label={`Phát video: ${resolvedTitle || 'Biển Số VIP'}`}
           style={{
             width: 62,
@@ -646,7 +668,7 @@ export default function TikTokEmbed({
         <div style={{ display: 'flex', gap: 8 }}>
           <button
             type="button"
-            onClick={() => setIsPlaying(true)}
+            onClick={startPlayback}
             style={{
               flex: 1,
               minHeight: 36,

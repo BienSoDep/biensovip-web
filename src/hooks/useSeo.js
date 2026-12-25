@@ -1153,7 +1153,9 @@ export function useSeo(screen, data) {
       'adminForgot', 'adminReset', 'gmailCallback', 'collabCustomers', 'overlayLive', 'notfound',
       ...ADMIN_SCREENS,
     ];
-    const noIndex = noIndexScreens.includes(screen);
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+    const isInternalSearchPath = currentPath.startsWith('/tim-kiem/');
+    const noIndex = noIndexScreens.includes(screen) || isInternalSearchPath;
     const isNoFollow = ADMIN_SCREENS.includes(screen) || ['overlayLive', 'adminForgot', 'adminReset', 'gmailCallback'].includes(screen);
     setMeta('name', 'robots', noIndex ? (isNoFollow ? 'noindex, nofollow' : 'noindex, follow') : 'index, follow');
     setLink('canonical', canonical);
