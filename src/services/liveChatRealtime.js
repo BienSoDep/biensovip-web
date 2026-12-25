@@ -11,7 +11,15 @@ export function useAdminLiveChatRealtime({ activeSessionId, onMessageReceived } 
   const qc = useQueryClient();
   const connRef = useRef(null);
   const activeSessionRef = useRef(activeSessionId);
-  activeSessionRef.current = activeSessionId;
+  const onMessageRef = useRef(onMessageReceived);
+
+  useEffect(() => {
+    activeSessionRef.current = activeSessionId;
+  }, [activeSessionId]);
+
+  useEffect(() => {
+    onMessageRef.current = onMessageReceived;
+  }, [onMessageReceived]);
 
   useEffect(() => {
     const auth = loadAuth();
@@ -34,7 +42,7 @@ export function useAdminLiveChatRealtime({ activeSessionId, onMessageReceived } 
       try {
         const audio = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU');
         audio.play().catch(() => {});
-      } catch (_) {}
+      } catch {}
     });
 
     conn.on('SessionMessageReceived', (data) => {
@@ -42,9 +50,7 @@ export function useAdminLiveChatRealtime({ activeSessionId, onMessageReceived } 
       if (data?.sessionId) {
         qc.invalidateQueries({ queryKey: [...LIVE_SESSIONS_KEY, 'detail', data.sessionId] });
       }
-      if (onMessageReceived) {
-        onMessageReceived(data);
-      }
+      onMessageRef.current?.(data);
     });
 
     conn.on('SessionStatusChanged', (data) => {
@@ -94,6 +100,13 @@ export function useAdminLiveChatRealtime({ activeSessionId, onMessageReceived } 
 // 2. Hook realtime cho Client Widget (Khách hàng)
 export function useClientLiveChatRealtime(sessionId, { onReceiveMessage, onStatusChanged } = {}) {
   const connRef = useRef(null);
+  const onReceiveRef = useRef(onReceiveMessage);
+  const onStatusRef = useRef(onStatusChanged);
+
+  useEffect(() => {
+    onReceiveRef.current = onReceiveMessage;
+    onStatusRef.current = onStatusChanged;
+  }, [onReceiveMessage, onStatusChanged]);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -108,15 +121,11 @@ export function useClientLiveChatRealtime(sessionId, { onReceiveMessage, onStatu
     connRef.current = conn;
 
     conn.on('ReceiveMessage', (msg) => {
-      if (onReceiveMessage) {
-        onReceiveMessage(msg);
-      }
+      onReceiveRef.current?.(msg);
     });
 
     conn.on('StatusChanged', (statusInfo) => {
-      if (onStatusChanged) {
-        onStatusChanged(statusInfo);
-      }
+      onStatusRef.current?.(statusInfo);
     });
 
     conn.onreconnected(() => {

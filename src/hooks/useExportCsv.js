@@ -1,4 +1,4 @@
-import { useState, createElement } from 'react';
+import { createElement } from 'react';
 import { loadAuth } from '../lib/authStore.js';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';

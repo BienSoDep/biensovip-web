@@ -19,6 +19,8 @@
 
 .claude-chat-page {
   display: flex;
+  width: 100%;
+  min-width: 0;
   height: 100%;
   max-width: 1360px;
   margin: 0 auto;
@@ -1173,7 +1175,7 @@
 
   /* Thanh nhập liệu (Composer) trên Mobile */
   .claude-composer-wrapper {
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
   }
 
   .claude-quick-chips {

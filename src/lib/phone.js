@@ -5,7 +5,7 @@ export function normalizePhone(p) {
   if (p == null) return '';
   return String(p)
     .trim()
-    .replace(/[\s.\-]/g, '')
+    .replace(/[\s.-]/g, '')
     .replace(/^(?:\+84|0084)/, '0');
 }
 

@@ -201,6 +201,9 @@ export const useUpdateVpaSettings = () => useVpaMutation((body) => apiClient.put
 // "Crawl ngay": source = key ('official'|'published'|'results'); options = { vehicle, province, fresh, resultsFull, dryRun } (tất cả tùy chọn).
 export const useRunVpaCrawl = () => useVpaMutation((arg) => {
   const { source, ...options } = typeof arg === 'string' ? { source: arg } : arg;
+  // API nhận VpaVehicle dạng số, trong khi bộ chọn và lịch sử có thể dùng tên enum.
+  if (options.vehicle === 'Car') options.vehicle = 1;
+  if (options.vehicle === 'MotorBike') options.vehicle = 2;
   return apiClient.post(`/api/admin/vpa/crawl/${source}/run`, options);
 });
 export const useStopVpaCrawl = () => useVpaMutation((source) => apiClient.post(`/api/admin/vpa/crawl/${source}/stop`));

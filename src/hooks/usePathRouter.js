@@ -64,10 +64,14 @@ export function usePathRouter(st, patch) {
     const target = (scr === 'list' && window.location.pathname.startsWith('/tim-kiem/')) || (scr === 'blog' && window.location.pathname.startsWith('/chuyen-muc/')) ? window.location.pathname : rawTarget;
     if (window.location.pathname !== target) {
       currentHistoryIdx += 1;
+      // Chỉ giữ query string khi điều hướng tới màn có dùng query đặc thù (OAuth/reset),
+      // tránh dính bộ lọc trang công khai (?vehicle=..., ?tab=...) sang trang Admin hoặc trang khác.
+      const keepSearch = !ADMIN_SCREENS.includes(scr) && ['gmailCallback', 'adminReset', 'reset'].includes(scr);
+      const nextUrl = keepSearch ? target + window.location.search : target;
       try {
-        window.history.pushState({ ...window.history.state, bsdIdx: currentHistoryIdx }, '', target + window.location.search);
+        window.history.pushState({ ...window.history.state, bsdIdx: currentHistoryIdx }, '', nextUrl);
       } catch {
-        window.history.pushState(null, '', target + window.location.search);
+        window.history.pushState(null, '', nextUrl);
       }
       window.__bsdIsBackNav = false;
     }

@@ -168,6 +168,14 @@ export default function PlateList({
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  const normalizePriceRange = () => {
+    const minV = Number(filters.priceMin);
+    const maxV = Number(filters.priceMax);
+    if (filters.priceMin && filters.priceMax && minV > maxV) {
+      setFilter({ priceMin: filters.priceMax, priceMax: filters.priceMin });
+    }
+  };
+
   const setFilter = (patch, isPreset = false) => {
     if (patch.q === undefined) trackFilterApply(patch, isPreset);
     setFilters((f) => ({ ...f, ...patch, page: patch.page ?? 1 }));
@@ -884,6 +892,7 @@ export default function PlateList({
       isHot: p.isFeatured,
       badge: vpaBadge(p, now),
       href: "#",
+      isOpening: opening === p.id,
       fav: !!(pid && favs?.[pid]),
       inCompare: !!(pid && isInList(pid)),
       onOpen: async () => {
@@ -1570,8 +1579,16 @@ export default function PlateList({
             {/* Chip từ khóa tìm kiếm */}
             {filters.q && (
               <span className="filter-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", background: "var(--surface-sunken)", borderRadius: "var(--radius-pill)", font: "var(--type-caption)", fontSize: 12, color: "var(--text-strong)" }}>
-                <span>Tìm: <strong>"{filters.q}"</strong></span>
+                <span>Tìm: <strong>&ldquo;{filters.q}&rdquo;</strong></span>
                 <button type="button" onClick={() => setFilter({ q: "" })} aria-label="Xóa từ khóa" style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, display: "flex", color: "var(--text-muted)" }}><X size={13} /></button>
+              </span>
+            )}
+
+            {/* Chip Loại xe */}
+            {filters.vehicle && (
+              <span className="filter-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", background: "var(--surface-sunken)", borderRadius: "var(--radius-pill)", font: "var(--type-caption)", fontSize: 12, color: "var(--text-strong)" }}>
+                <span>Loại xe: <strong>{vehicleTypes?.items?.find((v) => v.id === filters.vehicle)?.name || "Đã chọn"}</strong></span>
+                <button type="button" onClick={() => setFilter({ vehicle: "" })} aria-label="Bỏ lọc loại xe" style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, display: "flex", color: "var(--text-muted)" }}><X size={13} /></button>
               </span>
             )}
 
@@ -1598,7 +1615,7 @@ export default function PlateList({
             })}
 
             {/* Chip Tránh số */}
-            {filters.avoidNumbers.map((num) => (
+            {isAvailableActive && filters.avoidNumbers.map((num) => (
               <span key={num} className="filter-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", background: "#FEF2F2", border: "1px solid #FEE2E2", borderRadius: "var(--radius-pill)", font: "var(--type-caption)", fontSize: 12, color: "#991B1B" }}>
                 <span>Tránh số: <strong>{num}</strong></span>
                 <button type="button" onClick={() => toggleArrayFilter("avoidNumbers", num)} aria-label={`Bỏ tránh số ${num}`} style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, display: "flex", color: "#991B1B" }}><X size={13} /></button>
@@ -1606,10 +1623,27 @@ export default function PlateList({
             ))}
 
             {/* Chip Khoảng giá */}
-            {(filters.priceMin || filters.priceMax) && (
+            {isAvailableActive && (filters.priceMin || filters.priceMax) && (() => {
+              const fmtCompactVnd = (raw) => {
+                const v = Number(raw);
+                if (!Number.isFinite(v) || v <= 0) return '0';
+                if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(v % 1_000_000_000 === 0 ? 0 : 1)} tỷ`;
+                if (v >= 1_000_000) return `${Math.round(v / 1_000_000)}tr`;
+                return `${v.toLocaleString('vi-VN')}đ`;
+              };
+              return (
+                <span className="filter-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", background: "var(--surface-sunken)", borderRadius: "var(--radius-pill)", font: "var(--type-caption)", fontSize: 12, color: "var(--text-strong)" }}>
+                  <span>Giá: <strong>{filters.priceMin ? fmtCompactVnd(filters.priceMin) : '0'} – {filters.priceMax ? fmtCompactVnd(filters.priceMax) : '∞'}</strong></span>
+                  <button type="button" onClick={() => setFilter({ priceMin: "", priceMax: "" })} aria-label="Xóa lọc giá" style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, display: "flex", color: "var(--text-muted)" }}><X size={13} /></button>
+                </span>
+              );
+            })()}
+
+            {/* Chip Trạng thái */}
+            {isAvailableActive && filters.status && (
               <span className="filter-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", background: "var(--surface-sunken)", borderRadius: "var(--radius-pill)", font: "var(--type-caption)", fontSize: 12, color: "var(--text-strong)" }}>
-                <span>Giá: <strong>{filters.priceMin ? `${filters.priceMin}tr` : '0'} – {filters.priceMax ? `${filters.priceMax}tr` : '∞'}</strong></span>
-                <button type="button" onClick={() => setFilter({ priceMin: "", priceMax: "" })} aria-label="Xóa lọc giá" style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, display: "flex", color: "var(--text-muted)" }}><X size={13} /></button>
+                <span>Trạng thái: <strong>{filters.status === "sold" ? "Đã bán" : "Còn hàng"}</strong></span>
+                <button type="button" onClick={() => setFilter({ status: "" })} aria-label="Xóa lọc trạng thái" style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, display: "flex", color: "var(--text-muted)" }}><X size={13} /></button>
               </span>
             )}
 
@@ -2019,6 +2053,7 @@ export default function PlateList({
                           onChange={(e) =>
                             setFilter({ priceMin: e.target.value })
                           }
+                          onBlur={normalizePriceRange}
                           placeholder="Từ"
                           style={{
                             flex: 1,
@@ -2044,6 +2079,7 @@ export default function PlateList({
                           onChange={(e) =>
                             setFilter({ priceMax: e.target.value })
                           }
+                          onBlur={normalizePriceRange}
                           placeholder="Đến"
                           style={{
                             flex: 1,
@@ -2392,6 +2428,7 @@ export default function PlateList({
                     inputMode="numeric"
                     value={filters.priceMin}
                     onChange={(e) => setFilter({ priceMin: e.target.value })}
+                    onBlur={normalizePriceRange}
                     placeholder="Từ"
                     style={{
                       flex: 1,
@@ -2415,6 +2452,7 @@ export default function PlateList({
                     inputMode="numeric"
                     value={filters.priceMax}
                     onChange={(e) => setFilter({ priceMax: e.target.value })}
+                    onBlur={normalizePriceRange}
                     placeholder="Đến"
                     style={{
                       flex: 1,

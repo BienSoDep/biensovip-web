@@ -1,5 +1,5 @@
 import { useFlyEffect } from '../contexts/FlyEffectContext.jsx';
-import { Phone, Flame, Sparkles } from 'lucide-react';
+import { Phone, Flame, Sparkles, Loader2 } from 'lucide-react';
 import { Badge } from './index.jsx';
 import Button from './Button.jsx';
 import PlateVisual from './PlateVisual.jsx';
@@ -27,7 +27,7 @@ export default function PlateCard({
   status = plate?.status,
   badge = plate?.badge,
   fav, onFav, onCompare, inCompare, onOpen, onSelect, href, onBuy, style, plateSize = 'md',
-  contact, salePrice = plate?.salePrice, layout = 'grid', priceOnRequestLabel, fengShui, tilt = true,
+  contact, salePrice = plate?.salePrice, layout = 'grid', priceOnRequestLabel, fengShui, isOpening = false, tilt: _tilt = true,
 }) {
   const { triggerFly } = useFlyEffect();
   const handleOpen = onOpen || onSelect || (() => {});
@@ -66,7 +66,13 @@ export default function PlateCard({
               ) : (
                 <PlateVisual size="sm" prov={prov} seri={seri} num={num} shape="short" />
               )}
-              {sold && (
+              {isOpening && (
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,.72)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, font: 'var(--type-caption)', fontWeight: 600, color: 'var(--brand-700)' }}>
+              <Loader2 size={15} className="spin-icon" aria-hidden="true" />
+              <span>Đang mở…</span>
+            </div>
+          )}
+          {sold && (
                 <div style={{ position: 'absolute', inset: 0, background: 'rgba(14,15,18,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ font: 'var(--type-caption)', fontSize: 10, letterSpacing: '.1em', color: 'var(--white)', background: 'rgba(14,15,18,.72)', padding: '2px 8px', borderRadius: 'var(--radius-xs)' }}>ĐÃ BÁN</span>
                 </div>
@@ -89,11 +95,11 @@ export default function PlateCard({
               <span style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{meta}</span>
               {onSale ? (
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-                  <span style={{ font: 'var(--type-body-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--status-danger)', whiteSpace: 'nowrap' }}>{formatPrice(salePrice, false)}</span>
-                  <span style={{ font: 'var(--type-caption)', color: 'var(--text-faint)', textDecoration: 'line-through', whiteSpace: 'nowrap' }}>{formatPrice(price, false)}</span>
+                  <span style={{ font: 'var(--type-body-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--status-danger)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{formatPrice(salePrice, false)}</span>
+                  <span style={{ font: 'var(--type-caption)', color: 'var(--text-faint)', textDecoration: 'line-through', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{formatPrice(price, false)}</span>
                 </span>
               ) : (
-                <span style={{ font: 'var(--type-body-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-strong)', whiteSpace: 'nowrap' }}>{priceOnRequest && priceOnRequestLabel ? priceOnRequestLabel : formatPrice(price, priceOnRequest)}</span>
+                <span style={{ font: 'var(--type-body-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-strong)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{priceOnRequest && priceOnRequestLabel ? priceOnRequestLabel : formatPrice(price, priceOnRequest)}</span>
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flexShrink: 0 }}>
@@ -261,6 +267,12 @@ export default function PlateCard({
               <PlateVisual size={plateSize} prov={prov} seri={seri} num={num} shape="short" />
             </div>
           )}
+          {isOpening && (
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,.72)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, font: 'var(--type-caption)', fontWeight: 600, color: 'var(--brand-700)' }}>
+              <Loader2 size={15} className="spin-icon" aria-hidden="true" />
+              <span>Đang mở…</span>
+            </div>
+          )}
           {sold && (
             <div style={{ position: 'absolute', inset: 0, background: 'rgba(14,15,18,.14)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <span style={{ font: 'var(--type-title-3)', letterSpacing: '.15em', color: 'var(--white)', background: 'rgba(14,15,18,.72)', padding: '4px 14px', borderRadius: 'var(--radius-xs)' }}>ĐÃ BÁN</span>
@@ -275,16 +287,16 @@ export default function PlateCard({
           </div>
           {onSale ? (
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ font: 'var(--type-price)', color: 'var(--status-danger)', whiteSpace: 'nowrap' }}>{formatPrice(salePrice, false)}</span>
-              <span style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', textDecoration: 'line-through', whiteSpace: 'nowrap' }}>{formatPrice(price, false)}</span>
+              <span style={{ font: 'var(--type-price)', color: 'var(--status-danger)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{formatPrice(salePrice, false)}</span>
+              <span style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', textDecoration: 'line-through', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{formatPrice(price, false)}</span>
             </span>
           ) : (
-            <span style={{ font: 'var(--type-price)', color: isZeroOrNoPrice ? 'var(--text-muted)' : 'var(--brand-700)', fontWeight: 700, whiteSpace: 'nowrap' }}>{priceOnRequest && priceOnRequestLabel ? priceOnRequestLabel : formatPrice(price, priceOnRequest)}</span>
+            <span style={{ font: 'var(--type-price)', color: isZeroOrNoPrice ? 'var(--text-muted)' : 'var(--brand-700)', fontWeight: 700, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{priceOnRequest && priceOnRequestLabel ? priceOnRequestLabel : formatPrice(price, priceOnRequest)}</span>
           )}
           {!sold ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {onBuy && (
-                <Button variant="primary" size="sm" shimmer onClick={() => { trackCtaClick('chot_bien', plateNumber); onBuy(); }} className="plate-card-cta-primary" fullWidth style={{ paddingTop: 12, paddingBottom: 12 }}>Chốt biển này</Button>
+                <Button variant="primary" size="sm" shimmer loading={isOpening} disabled={isOpening} onClick={() => { trackCtaClick('chot_bien', plateNumber); onBuy(); }} className="plate-card-cta-primary" fullWidth style={{ paddingTop: 12, paddingBottom: 12 }}>Chốt biển này</Button>
               )}
               {(contact?.phone || contact?.zalo) && (
                 <div style={{ display: 'flex', gap: 8 }}>

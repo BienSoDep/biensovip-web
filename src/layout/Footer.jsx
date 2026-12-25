@@ -498,9 +498,11 @@ export default function Footer({ settings, patch }) {
               </div>
             </div>
 
-            <p className="vip-footer-brand-desc">
-              {T('common.footer.desc') ||
-                'Duy Đinh - Biển Số Đẹp Đà Nẵng: Nền tảng giao dịch biển số xe định danh uy tín hàng đầu toàn quốc. Hỗ trợ tư vấn phong thủy, thẩm định giá và thủ tục pháp lý trọn gói.'}
+            <p className="vip-footer-brand-desc" style={{ textWrap: 'pretty' }}>
+              {String(
+                T('common.footer.desc') ||
+                  'Duy Đinh - Biển Số Đẹp Đà Nẵng: Nền tảng giao dịch biển số xe định danh uy tín hàng đầu toàn quốc. Hỗ trợ tư vấn phong thủy, thẩm định giá và thủ tục pháp lý trọn gói.',
+              ).replace(/\s+(\S+)$/, '\u00A0$1')}
             </p>
 
             {/* BẢO CHỨNG UY TÍN E-E-A-T */}
